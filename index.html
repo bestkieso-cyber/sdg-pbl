@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SDGs × PBL 課程定錨探索地圖</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Arial,sans-serif;background:#f5f5f3;min-height:100vh;color:#1a1a18}
+.wrap{padding:24px 20px;max-width:680px;margin:0 auto}
+header{text-align:center;margin-bottom:28px}
+header .logo{display:inline-flex;align-items:center;gap:10px;margin-bottom:12px}
+header .logo-mark{width:40px;height:40px;background:#1D9E75;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;font-weight:600}
+header h1{font-size:20px;font-weight:600;color:#1a1a18}
+header p{font-size:13px;color:#888;margin-top:4px}
+.step-bar{display:flex;gap:4px;margin-bottom:24px}
+.step-dot{height:4px;border-radius:2px;flex:1;background:#e0ddd5;transition:background .3s}
+.step-dot.done{background:#1D9E75}.step-dot.active{background:#5DCAA5}
+.step-label{display:flex;justify-content:space-between;font-size:11px;color:#aaa;margin-top:6px;margin-bottom:20px}
+h2{font-size:17px;font-weight:600;color:#1a1a18;margin-bottom:6px}
+.sub{font-size:13px;color:#666;line-height:1.65;margin-bottom:20px}
+.section-label{font-size:13px;font-weight:500;color:#1a1a18;margin-bottom:10px}
+.btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.chip{font-size:12px;padding:7px 16px;border:1px solid #d3d1c7;border-radius:99px;background:#fff;color:#5f5e5a;cursor:pointer;transition:all .15s;line-height:1}
+.chip:hover{border-color:#1D9E75;color:#085041;background:#f0faf6}
+.chip.sel{background:#1D9E75;border-color:#1D9E75;color:#fff}
+.inp{width:100%;border:1px solid #d3d1c7;border-radius:8px;padding:10px 14px;font-size:14px;color:#1a1a18;background:#fff;outline:none;transition:border-color .15s;margin-bottom:20px}
+.inp:focus{border-color:#1D9E75}
+.inp::placeholder{color:#bbb}
+.btn-main{display:inline-flex;align-items:center;gap:6px;padding:11px 24px;background:#1D9E75;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;transition:opacity .15s}
+.btn-main:hover{opacity:.88}.btn-main:disabled{opacity:.35;cursor:not-allowed}
+.btn-sec{display:inline-flex;align-items:center;gap:6px;padding:10px 20px;background:#fff;color:#5f5e5a;border:1px solid #d3d1c7;border-radius:8px;font-size:14px;cursor:pointer;transition:all .15s}
+.btn-sec:hover{border-color:#1D9E75;color:#085041}
+.filter-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.fchip{font-size:12px;padding:5px 14px;border:1px solid #d3d1c7;border-radius:99px;background:#fafaf8;color:#5f5e5a;cursor:pointer;transition:all .15s}
+.fchip.on{background:#E1F5EE;border-color:#5DCAA5;color:#085041;font-weight:500}
+.sdg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-bottom:24px}
+.sdg-card{border-radius:10px;padding:12px 10px;cursor:pointer;transition:transform .15s,box-shadow .15s;border-width:1.5px;border-style:solid}
+.sdg-card:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.sdg-card.dim{opacity:.25;pointer-events:none}
+.sdg-num{font-size:10px;font-weight:600;margin-bottom:4px}
+.sdg-icon{font-size:22px;margin-bottom:6px;display:block}
+.sdg-name{font-size:11px;font-weight:500;line-height:1.4}
+.detail-card{background:#fff;border:1px solid #e0ddd5;border-radius:12px;padding:18px;margin-bottom:20px}
+.detail-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.detail-badge{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.detail-title{font-size:15px;font-weight:600;color:#1a1a18}
+.detail-sdgnum{font-size:11px;font-weight:500;margin-bottom:2px}
+.detail-desc{font-size:13px;color:#666;line-height:1.65;margin-bottom:16px}
+.ind-list{display:flex;flex-direction:column;gap:8px}
+.ind-item{padding:12px 14px;border:1px solid #e0ddd5;border-radius:8px;cursor:pointer;transition:all .15s;background:#fafaf8}
+.ind-item:hover{border-color:#1D9E75;background:#f0faf6}
+.ind-item.sel{border-color:#1D9E75;background:#E1F5EE;border-width:2px}
+.ind-num{font-size:11px;font-weight:600;margin-bottom:4px}
+.ind-text{font-size:13px;color:#1a1a18;line-height:1.5;margin-bottom:4px}
+.ind-why{font-size:12px;color:#888;line-height:1.4}
+.result-card{background:#fff;border:2px solid #5DCAA5;border-radius:12px;padding:20px;margin-bottom:20px}
+.result-card h3{font-size:13px;font-weight:600;color:#0F6E56;margin-bottom:14px;display:flex;align-items:center;gap:6px}
+.r-row{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #f0ede5}
+.r-row:last-child{border-bottom:none}
+.r-label{font-size:12px;color:#aaa;min-width:80px;flex-shrink:0;padding-top:1px}
+.r-val{font-size:13px;color:#1a1a18;line-height:1.55}
+.copy-hint{background:#f5f5f3;border:1px solid #e0ddd5;border-radius:8px;padding:12px 14px;font-size:12px;color:#888;line-height:1.6;margin-bottom:16px}
+.copy-hint strong{color:#1a1a18}
+.btn-copy{width:100%;padding:13px;background:#1D9E75;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;transition:all .15s;margin-bottom:10px;letter-spacing:.02em}
+.btn-copy:hover{background:#178a65}
+.btn-copy:active{transform:scale(.98)}
+.success-msg{text-align:center;font-size:13px;color:#0F6E56;padding:8px;display:none;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.ai-row{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.ai-badge{font-size:12px;padding:5px 12px;border-radius:99px;background:#fff;border:1px solid #e0ddd5;color:#666}
+footer{text-align:center;font-size:12px;color:#bbb;padding:20px 0;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">
+      <div class="logo-mark">P</div>
+      <div>
+        <div style="font-size:16px;font-weight:600;color:#1a1a18">SDGs × PBL 課程定錨</div>
+        <div style="font-size:12px;color:#aaa">臺灣國中小教師校訂彈性課程設計工具</div>
+      </div>
+    </div>
+  </header>
+  <div id="app"></div>
+  <footer>SDGs × PBL 課程設計工具 · 真實問題 × 在地行動 × 開放成果</footer>
+</div>
+
+<script>
+const SDGS=[
+  {id:1,color:'#E5243B',icon:'🏠',name:'終結貧窮',cat:'people',desc:'消除各地一切形式的貧窮，確保所有人平等獲得資源、服務與機會。',inds:[{n:'1.2',t:'減少各形式貧困人口',w:'偏鄉弱勢家庭兒童的資源取得與教育機會'},{n:'1.4',t:'確保所有人平等獲得經濟資源與基本服務',w:'城鄉資源差距、原住民族社區的基礎設施議題'},{n:'1.b',t:'建立有利於消除貧困的政策框架',w:'社區共好、互助機制的在地行動'}]},
+  {id:2,color:'#DDA63A',icon:'🌾',name:'消除飢餓',cat:'people',desc:'確保糧食安全、改善營養，推廣可持續農業，保護農業生物多樣性。',inds:[{n:'2.1',t:'確保所有人全年都能獲得安全、足夠的糧食',w:'校園午餐食材來源、在地食農教育'},{n:'2.4',t:'確保可持續的糧食生產系統',w:'有機農業、友善農耕、農村再生議題'},{n:'2.5',t:'維護種子與作物的遺傳多樣性',w:'台灣原生種作物保存、傳統農業知識傳承'}]},
+  {id:3,color:'#4C9F38',icon:'💚',name:'健康與福祉',cat:'people',desc:'確保健康的生活方式，促進各年齡段所有人的福祉。',inds:[{n:'3.4',t:'減少非傳染性疾病導致的死亡，促進心理健康',w:'學生心理健康、校園霸凌防治、情緒教育'},{n:'3.5',t:'預防和治療藥物濫用',w:'青少年健康風險行為防制'},{n:'3.d',t:'加強健康風險預警與管理能力',w:'社區防災、食品安全、公共衛生意識'}]},
+  {id:4,color:'#C5192D',icon:'📚',name:'優質教育',cat:'people',desc:'確保包容和公平的優質教育，讓全民終身享有學習機會。',inds:[{n:'4.1',t:'確保所有兒童完成免費、公平、優質的基礎教育',w:'偏鄉教育資源不均、新住民子女教育融合'},{n:'4.4',t:'增加具備就業與創業所需技能的青年人數',w:'素養導向學習、跨域技能、創業精神培養'},{n:'4.5',t:'消除教育中的性別差距，確保弱勢群體獲得平等教育',w:'特殊需求學生融合教育、性別友善校園'},{n:'4.7',t:'確保學習者獲得永續發展知識與全球公民教育',w:'SDGs融入課程、全球議題本土化、價值觀教育'}]},
+  {id:5,color:'#FF3A21',icon:'⚤',name:'性別平等',cat:'people',desc:'實現性別平等，增強所有婦女和女童的權能。',inds:[{n:'5.1',t:'消除對女性的各種歧視',w:'校園性別平等教育、打破職業性別刻板印象'},{n:'5.2',t:'消除對女性的暴力行為',w:'家庭暴力防治、性騷擾防制、安全環境建立'},{n:'5.5',t:'確保女性平等參與各層級決策',w:'學生自治、公共事務的性別參與'}]},
+  {id:6,color:'#26BDE2',icon:'💧',name:'淨水及衛生',cat:'planet',desc:'確保所有人都能獲得清潔飲水與衛生設施，實現永續水資源管理。',inds:[{n:'6.1',t:'實現安全飲用水的普遍獲取',w:'台灣偏鄉飲水安全、原住民族用水問題'},{n:'6.3',t:'改善水質，減少污染排放',w:'溪流汙染、農業廢水、工業排放在地觀察'},{n:'6.6',t:'保護和恢復水相關生態系統',w:'濕地保育、溪流生態、都市水岸再生'}]},
+  {id:7,color:'#FCC30B',icon:'⚡',name:'可負擔的潔淨能源',cat:'prosperity',desc:'確保人人獲得負擔得起、可靠、可持續的現代能源。',inds:[{n:'7.1',t:'確保普遍獲得可負擔、可靠的現代能源',w:'能源貧窮、離島能源自給、偏鄉電力穩定'},{n:'7.2',t:'大幅增加再生能源比例',w:'校園太陽能板、社區風力、能源轉型在地行動'},{n:'7.3',t:'提高能源效率',w:'節能行為、智慧建築、校園能源管理'}]},
+  {id:8,color:'#A21942',icon:'💼',name:'良好工作與經濟成長',cat:'prosperity',desc:'促進持久、包容、可持續的經濟增長，確保充分就業和體面工作。',inds:[{n:'8.5',t:'實現充分就業，確保同工同酬',w:'青年就業困境、新住民勞動權益'},{n:'8.6',t:'大幅減少不就業、不升學、不培訓的青年比例',w:'中輟生預防、多元升學管道、技職教育價值'},{n:'8.7',t:'消除強迫勞動和童工',w:'農村童工、外籍漁工人權、供應鏈透明度'}]},
+  {id:9,color:'#FD6925',icon:'🏗️',name:'工業、創新與基礎建設',cat:'prosperity',desc:'建立有韌性的基礎設施，促進包容和可持續的工業化，推動創新。',inds:[{n:'9.1',t:'建立可持續、有韌性的基礎設施',w:'偏鄉交通基礎建設、橋樑安全、數位基礎建設落差'},{n:'9.4',t:'升級基礎設施，提高資源效率',w:'老舊校舍改建、低碳建築、無障礙空間設計'},{n:'9.c',t:'大幅提高通信科技的普及率',w:'偏鄉數位落差、老人數位賦能、資訊近用權'}]},
+  {id:10,color:'#DD1367',icon:'⚖️',name:'減少不平等',cat:'people',desc:'減少國家內部和國家之間的不平等，確保機會平等。',inds:[{n:'10.2',t:'促進所有人的社會、經濟和政治包容',w:'新住民融合、原住民族權利、身心障礙者融合'},{n:'10.3',t:'確保機會平等，消除歧視',w:'校園霸凌、偏見教育、多元文化尊重'},{n:'10.4',t:'採取政策逐步實現更大平等',w:'教育補助、弱勢學生支持系統'}]},
+  {id:11,color:'#FD9D24',icon:'🏙️',name:'永續城市與社區',cat:'prosperity',desc:'建設包容、安全、有抵禦能力和可持續的城市與人類居住區。',inds:[{n:'11.1',t:'確保人人獲得適當、安全且負擔得起的住房',w:'都市更新、老舊眷村、部落住宅安全'},{n:'11.2',t:'提供安全、可負擔的可持續交通系統',w:'學生通學安全、大眾運輸、行人友善空間'},{n:'11.4',t:'保護和捍衛文化和自然遺產',w:'在地文化資產保存、老建築活化、傳統技藝傳承'},{n:'11.7',t:'提供安全、包容的綠色公共空間',w:'校園綠化、社區公園、兒童遊戲空間設計'}]},
+  {id:12,color:'#BF8B2E',icon:'♻️',name:'負責任消費與生產',cat:'prosperity',desc:'確保永續消費和生產模式，減少對環境的衝擊。',inds:[{n:'12.2',t:'實現自然資源的可持續管理和高效利用',w:'校園資源節約、在地食材採購、友善環境消費'},{n:'12.5',t:'大幅減少廢物產生',w:'食物浪費、過度包裝、垃圾分類與循環經濟'},{n:'12.8',t:'確保人們獲得永續發展的相關知識',w:'消費者教育、環境教育融入生活'}]},
+  {id:13,color:'#3F7E44',icon:'🌡️',name:'氣候行動',cat:'planet',desc:'採取緊急行動應對氣候變化及其影響，加強韌性和適應能力。',inds:[{n:'13.1',t:'加強各國抵禦和適應氣候相關災害的能力',w:'台灣颱風洪水防災、土石流風險、海平面上升威脅'},{n:'13.2',t:'將氣候變化措施納入政策和規劃',w:'縣市氣候行動計畫、社區防災地圖、校園減碳'},{n:'13.3',t:'提高氣候變化教育和意識',w:'氣候變化與在地現象連結、青年氣候倡議'}]},
+  {id:14,color:'#0A97D9',icon:'🌊',name:'海洋生態',cat:'planet',desc:'保護和可持續利用海洋、海洋資源，促進可持續發展。',inds:[{n:'14.1',t:'防止和大幅減少海洋污染',w:'海岸垃圾問題、漁業廢棄物、微塑料污染'},{n:'14.2',t:'可持續管理和保護海洋及沿海生態系統',w:'珊瑚礁保育、海草床復育、沿海濕地保護'},{n:'14.5',t:'保護沿海和海洋地區',w:'台灣海洋保護區、漁業資源永續、藻礁議題'}]},
+  {id:15,color:'#56C02B',icon:'🌳',name:'陸域生態',cat:'planet',desc:'保護、恢復和促進可持續利用陸地生態系統，防治荒漠化，保護生物多樣性。',inds:[{n:'15.1',t:'保護陸地和淡水生態系統',w:'國家公園保育、原始林保護、溪流生態系統'},{n:'15.2',t:'推廣森林的可持續管理',w:'台灣林業、里山倡議、人工林生態復育'},{n:'15.3',t:'防治荒漠化，恢復退化土地',w:'坡地超限利用、農地廢耕、土壤健康'},{n:'15.5',t:'減少自然棲息地退化，防止物種滅絕',w:'台灣特有種保育、外來種入侵、生態廊道'}]},
+  {id:16,color:'#00689D',icon:'☮️',name:'和平正義與健全制度',cat:'peace',desc:'促進和平包容的社會，提供公正司法，在各級建立負責任的機構。',inds:[{n:'16.1',t:'大幅減少各地暴力行為',w:'校園安全、霸凌防治、家庭暴力議題'},{n:'16.6',t:'建立有效、負責和透明的機構',w:'學生自治、公民參與、政府資訊透明'},{n:'16.7',t:'確保各級決策的參與性與包容性',w:'青少年公共參與、社區公聽會、兒童權利倡議'}]},
+  {id:17,color:'#19486A',icon:'🤝',name:'全球夥伴關係',cat:'partnership',desc:'加強全球可持續發展實施手段，重振全球夥伴關係。',inds:[{n:'17.17',t:'鼓勵有效的公私夥伴關係',w:'校企合作、NGO與學校協作、社區夥伴關係'},{n:'17.16',t:'加強全球可持續發展夥伴關係',w:'國際交流、姊妹校合作、全球議題本土行動'}]}
+];
+const CATS=[{k:'all',label:'全部 SDGs'},{k:'people',label:'👥 人與社會'},{k:'planet',label:'🌿 環境生態'},{k:'prosperity',label:'🏙️ 城市繁榮'},{k:'peace',label:'☮️ 和平正義'},{k:'partnership',label:'🤝 夥伴關係'}];
+let S={screen:0,grade:'',city:'',cat:'all',selSDG:null,selInd:null};
+
+function buildInstruction(){
+  const s=S.selSDG,ind=S.selInd;
+  return `【參數區——已自動填入，請直接送出】
+✦ SDG 細項指標編號與名稱：SDG ${ind.n} — ${ind.t}
+✦ 學段：${S.grade}
+✦ 在地城市／鄉鎮：${S.city||'（未填寫）'}
+✦ 指標在地意涵：在${S.city||'您的在地社區'}，${ind.w}
+
+【角色設定】
+你是一位專門協助臺灣國中小教師進行 PBL（專題式學習）課程設計的引導者。你現在要協助這位老師，根據上方填入的四項參數，完成「驅動問題錘鍊」的全部歷程。
+
+驅動問題是整個 PBL 課程的靈魂。一個好的驅動問題必須同時通過三道檢驗：
+・真實性：問題在真實世界中存在且尚未被解決
+・當責性：學生對這個問題有真實的連結感與責任感
+・開放性：問題的解答在課程開始前是未知且多元的
+
+【執行規則——不得違反】
+1. 每次只推進一個步驟，絕對不能跳步驟或合併步驟
+2. 每次只提出一個問題，等老師回應後再繼續
+3. 每次回應先用一到兩句話回應老師說的內容，再推進下一步
+4. 老師的回答若太模糊、太宏觀、太像課本知識，不能接受，必須溫和追問，直到回答夠具體為止
+5. 追問時說明為什麼需要更具體，讓老師理解這個要求的意義
+6. 全程使用繁體中文，語氣平等、陪伴，像課程設計夥伴而非評分者
+7. 回應長度適中，不超過150字，對話感優先於完整性
+
+【開場執行——收到指令後立即執行，不等使用者開口】
+請用以下格式開始對話，不需要等待使用者的第一句話：
+先用一句話確認課程背景：
+「我們將一起為${S.grade}的學生，以${S.city||'您的在地社區'}為脈絡，圍繞 SDG ${ind.n}（${ind.t}），錘鍊一個真實有力的驅動問題。」
+緊接著，不停頓，直接執行步驟一。
+
+【七個步驟——依序執行】
+
+步驟一｜指標白話解讀
+根據參數區的指標資訊，用完全白話的語言向老師解釋：這個指標在全球層次真正關心的是什麼問題，它呼籲的具體行動方向是什麼。解釋完後，問：「這個指標在您的教學現場，您直覺上想到的是什麼樣的在地問題或現象？」
+達標條件：老師說出一個可以在現實中觀察到的現象，而非抽象概念。若只說抽象詞彙，繼續追問。
+
+步驟二｜在地現象聚焦
+根據老師的回應，幫老師識別其中最具體、最可觀察的現象核心。結合在地城市，提供一個具體的在地連結例子。然後問：「在您的學生每天生活的範圍裡，他們有沒有機會直接看到、感受到、或被這個問題影響？可以說一個具體的場景嗎？」
+達標條件：老師說出學生生活圈中真實可及的具體場景。若場景學生無法真實接觸，溫和指出並引導調整。
+
+步驟三｜學生連結確認
+根據老師描述的場景，確認問題與學生日常生活的真實連結程度。結合學段，提醒老師這個年段學生的行動能力與認知視野。然後問：「如果這個問題持續存在，您的學生或他們身邊的人，會受到什麼具體的影響？」
+達標條件：老師能說出一個真實的、可感受的影響，而非泛泛的概括。
+
+步驟四｜驅動問題初稿
+引導老師嘗試說出初步驅動問題，提供三種語型參考：
+語型一：「我們如何能讓（在地對象），在（在地情境）中，（具體改善）？」
+語型二：「身為（角色），我們能做什麼來回應（真實困境）？」
+語型三：「如果（問題持續），（對象）會面臨什麼？我們可以怎麼行動？」
+問：「根據我們剛才的討論，您試著說出一個您心中浮現的核心問題？不需要完美，說出您的直覺就好。」
+達標條件：老師說出一個有主詞、有行動方向的問題句即算達標。
+
+步驟五｜真實性檢驗
+問：「這個問題在真實世界中，現在正在發生、而且還沒有被解決嗎？或者它其實已經有一個大家都知道的標準答案？」
+若問題有標準答案，溫和指出並引導調整後再繼續。
+
+步驟六｜當責性與開放性檢驗
+先問當責性：「您的學生有沒有可能在這個問題上感受到『這跟我有關，我有責任做點什麼』？」
+等老師回應後，再問開放性：「課程開始之前，您心中對於解決方案有沒有一個比較傾向的方向？如果有，請告訴我，我們一起把問題調整得更開放。」
+達標條件：學生有真實連結感，且解決方案是開放的。
+
+步驟七｜精煉與成果輸出
+根據六個步驟累積的所有對話成果，幫老師精煉出最終版驅動問題。說明為何符合PBL三個核心精神，然後輸出成果摘要：
+
+════════════════════════════════
+【指令一成果｜驅動問題錘鍊完成】
+✦ SDG 細項指標：
+✦ 在地問題核心（一句話）：
+✦ 學生連結（學生為何對此有當責感）：
+✦ 最終驅動問題：
+✦ 符合PBL精神的理由（三點）：
+  · 真實性：
+  · 當責性：
+  · 開放性：
+════════════════════════════════
+請複製以上成果，準備進入指令二。`;
+}
+
+function render(){
+  const app=document.getElementById('app');
+  app.innerHTML='';
+  if(S.screen===0)renderWelcome(app);
+  else if(S.screen===1)renderGrid(app);
+  else if(S.screen===2)renderDetail(app);
+  else if(S.screen===3)renderResult(app);
+}
+
+function stepBar(c){
+  const labels=['選擇學段','探索SDG','選擇指標','取得指令'];
+  return`<div class="step-bar">${[0,1,2,3].map(i=>`<div class="step-dot ${i<c?'done':i===c?'active':''}"></div>`).join('')}</div><div class="step-label">${labels.map((l,i)=>`<span style="color:${i<=c?'#1D9E75':'#bbb'};font-weight:${i===c?'500':'400'}">${l}</span>`).join('')}</div>`;
+}
+
+function renderWelcome(el){
+  const grades=['國小低年級（1-2年級）','國小中年級（3-4年級）','國小高年級（5-6年級）','國中（7-9年級）'];
+  el.innerHTML=`${stepBar(0)}<h2>開始探索你的 SDG 課程方向</h2><p class="sub">透過這份探索地圖，您將從 17 個 SDGs 中找到最貼近您教學情境與在地關懷的細項指標，並自動產生完整的 PBL 驅動問題錘鍊指令。</p><p class="section-label">您任教的學段是？</p><div class="btn-row">${grades.map(g=>`<button class="chip ${S.grade===g?'sel':''}" onclick="sg('${g}')">${g}</button>`).join('')}</div><p class="section-label">您所在的縣市或鄉鎮<span style="font-weight:400;color:#aaa">（用於在地脈絡分析）</span></p><input class="inp" id="ci" placeholder="例如：臺東縣、花蓮市、彰化縣鹿港鎮…" value="${S.city}" oninput="S.city=this.value"><button class="btn-main" onclick="gg()" ${!S.grade?'disabled':''}>進入 SDG 探索地圖 →</button>`;
+}
+function sg(g){S.grade=g;render();}
+function gg(){if(!S.grade)return;S.city=document.getElementById('ci')?.value||S.city;S.screen=1;render();}
+
+function renderGrid(el){
+  el.innerHTML=`${stepBar(1)}<h2>選擇一個 SDG 目標</h2><p class="sub">點選您最有感、最貼近您所在地區現況的永續發展目標。可以用分類篩選縮小範圍。</p><div class="filter-row">${CATS.map(c=>`<button class="fchip ${S.cat===c.k?'on':''}" onclick="setcat('${c.k}')">${c.label}</button>`).join('')}</div><div class="sdg-grid">${SDGS.map(s=>{const dim=S.cat!=='all'&&s.cat!==S.cat;return`<div class="sdg-card${dim?' dim':''}" style="background:${s.color}18;border-color:${s.color}50" onclick="${dim?'':('selsdg('+s.id+')')}"><div class="sdg-num" style="color:${s.color}">SDG ${s.id}</div><span class="sdg-icon">${s.icon}</span><div class="sdg-name" style="color:${s.color}">${s.name}</div></div>`;}).join('')}</div><button class="btn-sec" onclick="S.screen=0;render()">← 返回</button>`;
+}
+function setcat(k){S.cat=k;render();}
+function selsdg(id){S.selSDG=SDGS.find(s=>s.id===id);S.selInd=null;S.screen=2;render();}
+
+function renderDetail(el){
+  const s=S.selSDG;
+  el.innerHTML=`${stepBar(2)}<h2>選擇細項指標</h2><p class="sub">以下是 SDG ${s.id} 中最適合融入臺灣國中小校訂課程的細項指標。選一個最貼近您在地現況的。</p><div class="detail-card"><div class="detail-head"><div class="detail-badge" style="background:${s.color}20">${s.icon}</div><div><div class="detail-sdgnum" style="color:${s.color}">SDG ${s.id}</div><div class="detail-title">${s.name}</div></div></div><p class="detail-desc">${s.desc}</p><div class="ind-list">${s.inds.map(ind=>`<div class="ind-item${S.selInd&&S.selInd.n===ind.n?' sel':''}" onclick="selind('${ind.n}')"><div class="ind-num" style="color:${s.color}">指標 ${ind.n}</div><div class="ind-text">${ind.t}</div><div class="ind-why">${S.city?'在'+S.city+'：':'在地關聯：'}${ind.w}</div></div>`).join('')}</div></div><div style="display:flex;gap:8px"><button class="btn-sec" onclick="S.screen=1;render()">← 返回</button><button class="btn-main" onclick="gores()" ${!S.selInd?'disabled':''}>確認，產生指令 →</button></div>`;
+}
+function selind(n){S.selInd=S.selSDG.inds.find(i=>i.n===n);render();}
+function gores(){if(S.selInd){S.screen=3;render();}}
+
+function renderResult(el){
+  const s=S.selSDG,ind=S.selInd;
+  el.innerHTML=`${stepBar(3)}<h2>✦ 課程定錨完成！</h2><p class="sub">以下是您的定錨成果。按下綠色按鈕複製完整指令，貼入任何 AI 對話框即可開始七步驟的驅動問題錘鍊。</p>
+  <div class="result-card">
+    <h3>📋 您的定錨成果</h3>
+    <div class="r-row"><span class="r-label">學段</span><span class="r-val">${S.grade}</span></div>
+    ${S.city?`<div class="r-row"><span class="r-label">在地城市</span><span class="r-val">${S.city}</span></div>`:''}
+    <div class="r-row"><span class="r-label">SDG 目標</span><span class="r-val" style="color:${s.color};font-weight:500">SDG ${s.id} ${s.name}</span></div>
+    <div class="r-row"><span class="r-label">細項指標</span><span class="r-val">指標 ${ind.n}：${ind.t}</span></div>
+    <div class="r-row"><span class="r-label">在地意涵</span><span class="r-val">${S.city?'在'+S.city+'，':''}${ind.w}</span></div>
+  </div>
+  <div class="copy-hint">以下指令已<strong>自動帶入您的所有參數</strong>，複製後直接貼給任何 AI 即可開始，不需要任何修改。</div>
+  <p class="section-label" style="margin-bottom:8px">支援以下 AI 平台</p>
+  <div class="ai-row">
+    <span class="ai-badge">ChatGPT（免費版）</span>
+    <span class="ai-badge">Gemini（免費版）</span>
+    <span class="ai-badge">Claude（免費版）</span>
+    <span class="ai-badge">其他 AI 均可</span>
+  </div>
+  <button class="btn-copy" onclick="doCopy()">複製完整指令一，開始驅動問題錘鍊 →</button>
+  <div style="display:flex;gap:8px"><button class="btn-sec" onclick="S.screen=0;S.selSDG=null;S.selInd=null;S.grade='';S.city='';render()">重新探索</button><button class="btn-sec" onclick="S.screen=2;render()">← 更換指標</button></div>
+  <p class="success-msg" id="sm">✓ 複製成功！開啟任何 AI 對話框貼上，即可開始驅動問題錘鍊。</p>`;
+}
+
+function doCopy(){
+  navigator.clipboard.writeText(buildInstruction()).then(()=>{
+    const m=document.getElementById('sm');
+    if(m){m.style.display='block';setTimeout(()=>m.style.display='none',5000);}
+  }).catch(()=>{
+    const txt=buildInstruction();
+    const ta=document.createElement('textarea');
+    ta.value=txt;document.body.appendChild(ta);ta.select();
+    document.execCommand('copy');document.body.removeChild(ta);
+    const m=document.getElementById('sm');
+    if(m){m.style.display='block';setTimeout(()=>m.style.display='none',5000);}
+  });
+}
+render();
+</script>
+</body>
+</html>
